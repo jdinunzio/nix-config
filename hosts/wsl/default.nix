@@ -18,6 +18,9 @@
     ../../system/packages-linux.nix
   ];
 
+  # WSL terminals do not use Linux virtual-console login services.
+  systemd.services."getty@".enable = false;
+
   # Configure keymap in X11 (Mac keyboard layout)
   services.xserver = {
     xkb.layout = "gb";
