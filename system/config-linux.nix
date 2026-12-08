@@ -158,7 +158,9 @@
     description = "Maestral (free Dropbox)";
     serviceConfig = {
       Type = "simple";
-      ExecStart = ''/run/current-system/sw/bin/maestral start'';
+      ExecStart = "${pkgs.maestral}/bin/maestral start --foreground";
+      Restart = "on-failure";
+      RestartSec = 5;
     };
   };
 
