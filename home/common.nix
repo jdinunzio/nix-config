@@ -1,6 +1,8 @@
 { pkgs, ... }:
 
 {
+  imports = [ ./yazi.nix ];
+
   # packages common to linux and darwin
 
   home.packages = with pkgs; [
@@ -55,7 +57,6 @@
     tldr
     ty
     wmctrl    # video-downloader
-    yazi
     yq
     yt-dlp
 
