@@ -46,6 +46,7 @@
     maestral-gui
     media-downloader
     pix  # media viewer
+    pulseaudio
     # speechd
     typora
     synfigstudio
