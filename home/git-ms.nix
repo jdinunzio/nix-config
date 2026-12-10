@@ -17,7 +17,7 @@
       init.defaultBranch = "main";
       http.version = "HTTP/1.1";
       http.postBuffer = 1048576000;
-      credential.helper = "/mnt/c/Program\\ Files/Git/mingw64/bin/git-credential-manager.exe";
+      credential.helper = "/mnt/c/Program\\ Files/Git/ucrt64/bin/git-credential-manager.exe";
       credential."https://dev.azure.com".useHttpPath = true;
       alias = {
         br = "branch";
