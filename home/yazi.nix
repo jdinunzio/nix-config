@@ -18,6 +18,8 @@ let
   };
 in
 {
+  home.packages = [ pkgs.zip ];
+
   home.file = lib.mkIf enableZipGeeqie {
     ".local/bin/zip-geeqie" = {
       source = lib.getExe zipGeeqie;
@@ -53,7 +55,16 @@ in
       ];
     };
 
-    keymap.mgr.prepend_keymap = lib.mkIf enableZipGeeqie [
+    keymap.mgr.prepend_keymap = [
+      {
+        on = [
+          "c"
+          "z"
+        ];
+        run = "shell 'zip -r .zip %h' --cursor=7 --interactive";
+        desc = "Zip hovered folder";
+      }
+    ] ++ lib.optionals enableZipGeeqie [
       {
         on = [
           "g"
