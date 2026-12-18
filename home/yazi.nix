@@ -18,7 +18,12 @@ let
   };
 in
 {
-  home.packages = [ pkgs.zip ];
+  home.packages = with pkgs; [
+    coreutils
+    gnutar
+    gzip
+    zip
+  ];
 
   home.file = lib.mkIf enableZipGeeqie {
     ".local/bin/zip-geeqie" = {
@@ -29,6 +34,7 @@ in
 
   programs.yazi = {
     enable = true;
+    plugins.zip-folders = ./dotfiles/yazi/plugins/zip-folders.yazi;
     shellWrapperName = "yy";
     enableBashIntegration = false;
     enableFishIntegration = false;
@@ -61,10 +67,19 @@ in
           "c"
           "z"
         ];
-        run = "shell 'zip -r .zip %h' --cursor=7 --interactive";
-        desc = "Zip hovered folder";
+        run = "plugin zip-folders";
+        desc = "ZIP each selected or hovered folder";
       }
-    ] ++ lib.optionals enableZipGeeqie [
+      {
+        on = [
+          "c"
+          "t"
+        ];
+        run = "plugin zip-folders tar.gz";
+        desc = "tar.gz each selected or hovered folder";
+      }
+    ]
+    ++ lib.optionals enableZipGeeqie [
       {
         on = [
           "g"
