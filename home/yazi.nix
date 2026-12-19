@@ -6,15 +6,23 @@
 }:
 
 let
-  enableZipGeeqie = pkgs.stdenv.hostPlatform.isLinux && (osConfig.programs.fuse.enable or false);
-  zipGeeqie = pkgs.writeShellApplication {
-    name = "zip-geeqie";
+  enableArchiveViewer = pkgs.stdenv.hostPlatform.isLinux && (osConfig.programs.fuse.enable or false);
+  archiveViewer = pkgs.writeShellApplication {
+    name = "archive-viewer";
     runtimeInputs = with pkgs; [
       coreutils
       geeqie
       mount-zip
     ];
-    text = builtins.readFile ./dotfiles/scripts/zip-geeqie;
+    text = builtins.readFile ./dotfiles/scripts/archive-viewer;
+  };
+  archiveMounter = pkgs.writeShellApplication {
+    name = "archive-mounter";
+    runtimeInputs = with pkgs; [
+      coreutils
+      util-linux
+    ];
+    text = builtins.readFile ./dotfiles/scripts/archive-mounter;
   };
 in
 {
@@ -25,9 +33,13 @@ in
     zip
   ];
 
-  home.file = lib.mkIf enableZipGeeqie {
-    ".local/bin/zip-geeqie" = {
-      source = lib.getExe zipGeeqie;
+  home.file = lib.mkIf enableArchiveViewer {
+    ".local/bin/archive-viewer" = {
+      source = lib.getExe archiveViewer;
+      executable = true;
+    };
+    ".local/bin/archive-mounter" = {
+      source = lib.getExe archiveMounter;
       executable = true;
     };
   };
@@ -79,14 +91,30 @@ in
         desc = "tar.gz each selected or hovered folder";
       }
     ]
-    ++ lib.optionals enableZipGeeqie [
+    ++ lib.optionals enableArchiveViewer [
       {
         on = [
           "g"
           "z"
         ];
-        run = ''shell --block -- "$HOME/.local/bin/zip-geeqie" %h'';
-        desc = "Mount ZIP and view in Geeqie";
+        run = ''shell --block -- archive-viewer %h'';
+        desc = "Mount archive read/write and open image viewer";
+      }
+      {
+        on = [
+          "g"
+          "m"
+        ];
+        run = ''shell --block -- mnt=$(archive-mounter %h mount) && ya emit tab_create "$mnt"'';
+        desc = "Mount hovered archive read/write in a new tab";
+      }
+      {
+        on = [
+          "g"
+          "u"
+        ];
+        run = ''shell --block -- archive-mounter %h unmount'';
+        desc = "Unmount hovered archive and remove its mount folder";
       }
     ];
   };

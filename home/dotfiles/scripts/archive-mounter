@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Mount or unmount an archive read/write without opening an application.
+set -euo pipefail
+
+archive=$(realpath -- "${1:?Usage: archive-mounter ARCHIVE mount|unmount}")
+action=${2:?Usage: archive-mounter ARCHIVE mount|unmount}
+key=$(printf '%s' "$archive" | sha256sum)
+mnt="${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is not set}/yazi-archivemount.${key%% *}"
+
+case "$action" in
+    mount)
+        if ! mountpoint -q -- "$mnt"; then
+            mkdir -p -- "$mnt"
+            archivemount -o "rw,uid=$(id -u),gid=$(id -g)" "$archive" "$mnt" || {
+                rmdir -- "$mnt"
+                exit 1
+            }
+        fi
+        printf '%s\n' "$mnt"
+        ;;
+    unmount)
+        fusermount3 -u -- "$mnt"
+        rmdir -- "$mnt"
+        ;;
+    *)
+        printf 'Usage: %s ARCHIVE mount|unmount\n' "$0" >&2
+        exit 2
+        ;;
+esac

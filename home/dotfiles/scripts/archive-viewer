@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Mount an archive read/write in a temporary folder and open a folder viewer.
+set -euo pipefail
+
+archive=$(realpath -- "${1:?Archive path required}")
+mnt=$(mktemp -d -t yazi-archivemount.XXXXXX)
+mounted=0
+
+cleanup() {
+    if (( mounted )); then
+        fusermount3 -u "$mnt" || return
+    fi
+    rmdir "$mnt"
+}
+trap cleanup EXIT
+
+archivemount -o "rw,uid=$(id -u),gid=$(id -g)" "$archive" "$mnt"
+mounted=1
+
+"${IMAGE_VIEWER:-geeqie}" "$mnt"
